@@ -86,3 +86,30 @@ func CosineSimilarity(a, b []float32) float64 {
 	}
 	return dot / denom
 }
+
+// ApproximateCosineSQ8 computes cosine similarity directly over quantized int8 embeddings
+// without heap-allocating intermediate float32 dequantization slices (0 B/op, 0 allocs/op).
+func ApproximateCosineSQ8(a, b SQ8Vector) float64 {
+	n := len(a.Data)
+	if n == 0 || n != len(b.Data) {
+		return 0
+	}
+	aBase := float64(a.Min) + 128.0*float64(a.Scale)
+	bBase := float64(b.Min) + 128.0*float64(b.Scale)
+	aScale := float64(a.Scale)
+	bScale := float64(b.Scale)
+
+	var dot, normA, normB float64
+	for i := 0; i < n; i++ {
+		av := aBase + float64(a.Data[i])*aScale
+		bv := bBase + float64(b.Data[i])*bScale
+		dot += av * bv
+		normA += av * av
+		normB += bv * bv
+	}
+	denom := math.Sqrt(normA * normB)
+	if denom < 1e-18 {
+		return 0
+	}
+	return dot / denom
+}
