@@ -31,6 +31,11 @@ Measured with Go 1.26 on AMD Ryzen 9 5900HX (`go test -bench=. -benchmem ./inter
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`BenchmarkQuantizeSQ8_1024d-16`** | **`2.86 µs/op`** | **~349,500 vecs/sec** | **`1,024 B/op`** | **`1 allocs/op`** | **`> 0.998`** (`4x` compression) |
 | **`BenchmarkApproximateCosineSQ8_1024d-16`** | **`1.36 µs/op`** | **~735,300 sims/sec** | **`0 B/op`** | **`0 allocs/op`** | **`< 0.01`** vs FP32 |
+| **`BenchmarkWALAppend_1024d-16`** *(CRC32-framed binary WAL)* | **`30.73 µs/op`** | **~32,500 appends/sec** | `8,275 B/op` | `3 allocs/op` | Exact `IEEE CRC32` |
+
+### Crash-Safe Binary WAL (`internal/wal`) & Top-K Canary Search (`internal/quant/topk.go`)
+* **`wal.Log`:** Append-only binary log framing each SQ8 vector record as `[uint32 len][uint32 IEEE CRC32][payload]` to detect torn writes and bit flips deterministically during crash replay.
+* **`quant.TopKSQ8`:** Zero-dequantization Top-K cosine similarity scan for pre-cutover blue/green collection canary validation.
 
 ## Quickstart
 
