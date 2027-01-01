@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"hash/crc32"
-	"io"
 	"os"
 	"sync"
 
@@ -116,11 +115,22 @@ func (l *Log) Reset() error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
-	if err := l.file.Truncate(0); err != nil {
+	if l.file != nil {
+		_ = l.file.Close()
+	}
+	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0o600)
+	if err != nil {
+		return fmt.Errorf("reset wal %s: %w", l.path, err)
+	}
+	if err := f.Close(); err != nil {
 		return err
 	}
-	_, err := l.file.Seek(0, io.SeekStart)
-	return err
+	f, err = os.OpenFile(l.path, os.O_CREATE|os.O_RDWR|os.O_APPEND, 0o600)
+	if err != nil {
+		return fmt.Errorf("reopen wal %s: %w", l.path, err)
+	}
+	l.file = f
+	return nil
 }
 
 func (l *Log) Close() error {
