@@ -29,7 +29,8 @@ Measured with Go 1.26 on AMD Ryzen 9 5900HX (`go test -bench=. -benchmem ./inter
 
 | Benchmark | Latency / Vector | Throughput (1 Thread) | Heap / Op | Allocs / Op | Cosine Fidelity |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`BenchmarkQuantizeSQ8_1024d-16`** | **`4.58 µs/op`** | **~218,300 vecs/sec** | **`1,024 B/op`** | **`1 allocs/op`** | **`> 0.998`** (`4x` compression) |
+| **`BenchmarkQuantizeSQ8_1024d-16`** | **`2.86 µs/op`** | **~349,500 vecs/sec** | **`1,024 B/op`** | **`1 allocs/op`** | **`> 0.998`** (`4x` compression) |
+| **`BenchmarkApproximateCosineSQ8_1024d-16`** | **`1.36 µs/op`** | **~735,300 sims/sec** | **`0 B/op`** | **`0 allocs/op`** | **`< 0.01`** vs FP32 |
 
 ## Quickstart
 
