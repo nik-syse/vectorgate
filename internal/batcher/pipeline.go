@@ -46,9 +46,10 @@ type Pipeline struct {
 
 	inCh          chan QuantizedRecord
 	wg            sync.WaitGroup
-	IngestedDocs  atomic.Uint64
-	Deduplicated  atomic.Uint64
+	IngestedDocs   atomic.Uint64
+	Deduplicated   atomic.Uint64
 	FlushedBatches atomic.Uint64
+	SinkErrors     atomic.Uint64
 }
 
 func NewPipeline(
@@ -146,7 +147,10 @@ func (p *Pipeline) workerLoop() {
 		}
 		delete(buckets, shardID)
 		if p.sink != nil {
-			_ = p.sink(context.Background(), shardID, batch)
+			if err := p.sink(context.Background(), shardID, batch); err != nil {
+				p.SinkErrors.Add(1)
+				return
+			}
 		}
 		p.IngestedDocs.Add(uint64(len(batch)))
 		p.FlushedBatches.Add(1)
